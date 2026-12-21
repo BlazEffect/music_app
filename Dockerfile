@@ -34,4 +34,4 @@ COPY --chmod=u=rwX,go=rX static/ ./static/
 COPY --chmod=u=rwX,go=rX templates/ ./templates/
 
 USER django
-CMD ["gunicorn", "config.wsgi:application", "--bind=0.0.0.0:8000", "--workers=2", "--access-logfile=-"]
+CMD ["gunicorn", "config.wsgi:application", "--bind=0.0.0.0:8000", "--workers=2", "--access-logfile=-", "--no-control-socket"]
