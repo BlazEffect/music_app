@@ -100,4 +100,9 @@ urlpatterns = [
         views.track_return_to_draft,
         name="track_draft",
     ),
+    path(
+        "artists/<int:artist_id>/statistics/",
+        views.artist_statistics,
+        name="artist_statistics",
+    ),
 ]

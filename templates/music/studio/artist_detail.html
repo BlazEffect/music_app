@@ -19,6 +19,11 @@
                     <span>Редактировать профиль</span>
                 </a>
 
+                <a href="{% url 'studio:artist_statistics' artist.pk %}" class="studio-artist-action">
+                    {% include "includes/icon.html" with name="chart" only %}
+                    <span>Статистика</span>
+                </a>
+
                 {% if is_artist_owner %}
                     <a href="{% url 'studio:artist_managers' artist.pk %}" class="studio-artist-action">
                         Менеджеры

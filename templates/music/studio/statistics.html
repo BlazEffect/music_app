@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Статистика {{ artist.name }} — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="section-heading-row">
+            <div>
+                <p class="eyebrow">Кабинет исполнителя</p>
+                <h1>Статистика: {{ artist.name }}</h1>
+                <p class="music-meta">
+                    Активность слушателей за последние 7 и 30 дней.
+                </p>
+            </div>
+
+            <a href="{% url 'studio:artist_detail' artist.pk %}"
+               class="primary-button">
+                Вернуться в кабинет
+            </a>
+        </div>
+
+        <h2>Последние 30 дней</h2>
+
+        <div class="studio-stats-grid">
+            <article class="studio-stat-card">
+                <span>Прослушивания</span>
+                <strong>{{ summary_30.plays }}</strong>
+            </article>
+
+            <article class="studio-stat-card">
+                <span>Завершённые</span>
+                <strong>{{ summary_30.completed }}</strong>
+            </article>
+
+            <article class="studio-stat-card">
+                <span>Уникальные слушатели</span>
+                <strong>{{ summary_30.listeners }}</strong>
+            </article>
+
+            <article class="studio-stat-card">
+                <span>Секунды прослушивания</span>
+                <strong>{{ summary_30.seconds }}</strong>
+            </article>
+
+            <article class="studio-stat-card">
+                <span>Подписчики сейчас</span>
+                <strong>{{ followers_count }}</strong>
+            </article>
+        </div>
+
+        <section class="content-section">
+            <h2>Последние 7 дней</h2>
+
+            <div class="studio-stats-grid">
+                <article class="studio-stat-card">
+                    <span>Прослушивания</span>
+                    <strong>{{ summary_7.plays }}</strong>
+                </article>
+
+                <article class="studio-stat-card">
+                    <span>Завершённые</span>
+                    <strong>{{ summary_7.completed }}</strong>
+                </article>
+
+                <article class="studio-stat-card">
+                    <span>Уникальные слушатели</span>
+                    <strong>{{ summary_7.listeners }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <h2>Динамика за 7 дней</h2>
+
+            <div class="studio-chart" role="list"
+                 aria-label="Прослушивания по дням">
+
+                {% for point in daily %}
+                    <div class="studio-chart-row" role="listitem">
+                    <span class="studio-chart-date">
+                        {{ point.date|date:"d.m" }}
+                    </span>
+
+                        <div class="studio-chart-track">
+                            <div class="studio-chart-bar"
+                                 style="width: {{ point.percent }}%">
+                            </div>
+                        </div>
+
+                        <strong class="studio-chart-count">
+                            {{ point.plays }}
+                        </strong>
+                    </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <section class="content-section">
+            <h2>Топ-10 композиций за 30 дней</h2>
+
+            <div class="studio-top-tracks">
+                {% for track in top_tracks %}
+                    <div class="studio-top-track">
+                    <span class="studio-track-rank">
+                        {{ forloop.counter }}
+                    </span>
+
+                        <div class="studio-top-track-info">
+                            <a href="{% url 'music:track_detail' track.track_id %}">
+                                {{ track.track__title }}
+                            </a>
+
+                            <span class="music-meta">
+                            Завершённых: {{ track.completed }}
+                        </span>
+                        </div>
+
+                        <strong>
+                            {{ track.plays }}
+                            прослушиваний
+                        </strong>
+                    </div>
+                {% empty %}
+                    <p class="music-meta">
+                        За последние 30 дней пока нет
+                        зарегистрированных прослушиваний.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+
+    </section>
+{% endblock %}

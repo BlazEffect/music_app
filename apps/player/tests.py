@@ -182,6 +182,40 @@ class ListeningTests(TestCase):
         session.refresh_from_db()
         self.assertIsNotNone(session.completed_at)
 
+    def test_unknown_duration_records_listening_for_artist_statistics(self):
+        Track.objects.filter(pk=self.track.pk).update(duration=0)
+        session_id = self.start_session()
+        session = ListeningSession.objects.get(pk=session_id)
+        report_url = reverse("player:report", args=[session_id])
+
+        response = self.client.post(
+            report_url, {"listened_seconds": "0", "position": "0", "ended": "1"}
+        )
+        self.assertFalse(response.json()["completed"])
+        session.refresh_from_db()
+
+        with patch(
+            "apps.player.views.timezone.now",
+            return_value=session.last_reported_at + timedelta(seconds=8),
+        ):
+            response = self.client.post(
+                report_url,
+                {"listened_seconds": "1000", "position": "8", "ended": "1"},
+            )
+
+        self.assertEqual(response.json()["listened_seconds"], 10)
+        self.assertTrue(response.json()["completed"])
+        session.refresh_from_db()
+        self.assertEqual(session.last_position, 8)
+
+        artist = self.track.artists.get()
+        ArtistMember.objects.create(artist=artist, user=self.other_user)
+        self.client.force_login(self.other_user)
+        statistics = self.client.get(
+            reverse("studio:artist_statistics", args=[artist.pk])
+        )
+        self.assertEqual(statistics.context["summary_7"]["plays"], 1)
+
     def test_history_shows_listened_tracks(self):
         ListeningSession.objects.create(
             user=self.user,

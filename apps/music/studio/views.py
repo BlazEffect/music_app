@@ -29,6 +29,7 @@ from .services import (
     require_editable_track,
     update_track,
 )
+from .statistics import build_artist_statistics
 
 
 def get_managed_artist(request, artist_id, *, owner_only=False, for_update=False):
@@ -491,4 +492,29 @@ def track_return_to_draft(request, artist_id, track_id):
 
     return success_response(
         reverse("studio:artist_detail", args=[artist.pk])
+    )
+
+
+@login_required
+@require_GET
+def artist_statistics(request, artist_id):
+    artist = get_object_or_404(
+        Artist,
+        pk=artist_id,
+    )
+
+    if not can_manage_artist(request.user, artist.pk):
+        raise PermissionDenied(
+            "У вас нет прав на просмотр статистики."
+        )
+
+    statistics = build_artist_statistics(artist)
+
+    return render(
+        request,
+        "music/studio/statistics.html",
+        {
+            "artist": artist,
+            **statistics,
+        },
     )
