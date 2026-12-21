@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+    <h1>Вход</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        {% if next %}
+            <input
+                type="hidden"
+                name="next"
+                value="{{ next }}"
+            >
+        {% endif %}
+
+        <button type="submit">Войти</button>
+    </form>
+
+    <p>
+        <a href="{% url 'accounts:password_reset' %}">
+            Забыли пароль?
+        </a>
+    </p>
+
+    <p>
+        Нет аккаунта?
+        <a href="{% url 'accounts:register' %}">
+            Зарегистрироваться
+        </a>
+    </p>
+</div>
+{% endblock %}

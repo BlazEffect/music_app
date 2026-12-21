@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Редактирование профиля — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+
+    <h1>Редактирование профиля</h1>
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+    >
+        {% csrf_token %}
+
+        <h2>Личные данные</h2>
+        {{ user_form.as_p }}
+
+        <h2>Профиль</h2>
+        {{ profile_form.as_p }}
+
+        <button type="submit">
+            Сохранить изменения
+        </button>
+    </form>
+
+</div>
+{% endblock %}

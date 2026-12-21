@@ -1,0 +1,10 @@
+.env
+.venv
+.codegraph
+.idea
+media/
+
+.DS_Store
+__pycache__/
+*.py[cod]
+staticfiles/

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ profile_user.username }} — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+
+    <h1>{{ profile_user.username }}</h1>
+
+    {% if profile and profile.avatar %}
+        <img
+            src="{{ profile.avatar.url }}"
+            alt="Аватар пользователя"
+            class="profile-avatar"
+        >
+    {% endif %}
+
+    <p>
+        {{ profile_user.get_full_name }}
+    </p>
+
+    {% if profile %}
+        <p>{{ profile.bio|linebreaksbr }}</p>
+    {% endif %}
+
+    {% if request.user == profile_user %}
+        <a href="{% url 'accounts:profile_edit' %}">
+            Редактировать профиль
+        </a>
+    {% endif %}
+
+</div>
+{% endblock %}
