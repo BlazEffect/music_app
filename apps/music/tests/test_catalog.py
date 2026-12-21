@@ -1,6 +1,7 @@
 
 from datetime import date
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -69,6 +70,18 @@ class CatalogViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Published Song")
         self.assertNotContains(response, "Secret Draft")
+
+    def test_catalog_shows_favorite_button_only_to_authenticated_users(self):
+        url = reverse("music:catalog")
+        response = self.client.get(url)
+        self.assertContains(response, "js-play-track")
+        self.assertNotContains(response, "js-favorite-toggle")
+
+        user = get_user_model().objects.create_user(username="listener")
+        self.client.force_login(user)
+
+        response = self.client.get(url)
+        self.assertContains(response, "js-favorite-toggle")
 
     def test_search_by_title(self):
         response = self.client.get(

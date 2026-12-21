@@ -60,15 +60,16 @@
         {% include "includes/icon.html" with name="play" only %} Слушать
     </button>
 
-
-    <button
-            type="button"
-            class="favorite-button js-favorite-toggle"
-            data-track-id="{{ track.pk }}"
-            data-favorite-url="{% url 'playlists:favorite_toggle' track.pk %}"
-            aria-label="Добавить в избранное"
-            aria-pressed="false"
-    >
-        {% include "includes/icon.html" with name="heart" only %}
-    </button>
+    {% if user.is_authenticated %}
+        <button
+                type="button"
+                class="favorite-button js-favorite-toggle"
+                data-track-id="{{ track.pk }}"
+                data-favorite-url="{% url 'playlists:favorite_toggle' track.pk %}"
+                aria-label="Добавить в избранное"
+                aria-pressed="false"
+        >
+            {% include "includes/icon.html" with name="heart" only %}
+        </button>
+    {% endif %}
 </article>
