@@ -483,3 +483,37 @@ class ArtistFollow(models.Model):
         return f"{self.user} → {self.artist}"
 
 
+class RecommendationDismissal(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="dismissed_recommendations",
+    )
+
+    track = models.ForeignKey(
+        Track,
+        on_delete=models.CASCADE,
+        related_name="recommendation_dismissals",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        verbose_name = "Скрытая рекомендация"
+        verbose_name_plural = "Скрытые рекомендации"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "track"],
+                name="unique_recommendation_dismissal",
+            ),
+        ]
+
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.user} — {self.track}"
+
+

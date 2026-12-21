@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Рекомендации для вас — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="section-heading">
+            <p class="eyebrow">Персональная подборка</p>
+
+            <h1>Рекомендации для вас</h1>
+
+            <p class="music-meta">
+                Мы подбираем музыку на основе ваших
+                прослушиваний, избранного и подписок.
+            </p>
+        </div>
+
+        {% if tracks %}
+            <div class="recommendations-info">
+                {% include "includes/icon.html" with name="sparkles" only %}
+
+                <div>
+                    <strong>Откройте что-нибудь новое</strong>
+
+                    <p class="music-meta">
+                        Чем больше музыки вы слушаете,
+                        тем точнее становятся рекомендации.
+
+                        <a href="{% url 'music:dismissed_recommendations' %}">
+                            Управление скрытыми рекомендациями
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="music-grid">
+                {% for track in tracks %}
+
+                    <div
+                            class="recommendation-item"
+                            data-recommendation-track="{{ track.pk }}"
+                    >
+                        {% include "includes/track_card.html" with track=track %}
+
+                        {% if track.recommendation_reason %}
+                            <p class="recommendation-reason">
+                                {{ track.recommendation_reason }}
+                            </p>
+                        {% endif %}
+
+                        <button
+                                type="button"
+                                class="recommendation-dismiss js-dismiss-recommendation"
+                                data-url="{% url 'music:dismiss_recommendation' track.pk %}"
+                                aria-label="Не рекомендовать {{ track.title }}"
+                        >
+                            {% include "includes/icon.html" with name="close" only %}
+                            Не рекомендовать
+                        </button>
+                    </div>
+
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>Пока нет рекомендаций</h2>
+
+                <p>
+                    В музыкальном каталоге ещё нет
+                    доступных композиций для подборки.
+                </p>
+
+                <a href="{% url 'music:catalog' %}"
+                   class="primary-button">
+                    Перейти в каталог
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+{% endblock %}

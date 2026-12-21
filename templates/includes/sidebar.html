@@ -35,6 +35,12 @@
             <p class="sidebar-label">Моя музыка</p>
 
             <nav class="sidebar-nav" aria-label="Моя музыка">
+                <a href="{% url 'music:recommendations' %}"
+                   data-nav="recommendations"
+                >
+                    {% include "includes/icon.html" with name="sparkles" only %}
+                    Рекомендации
+                </a>
                 <a href="{% url 'music:new_releases' %}"
                    data-nav="new-releases"
                 >

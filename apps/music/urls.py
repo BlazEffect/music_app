@@ -8,6 +8,7 @@ from .catalog.views import (
     TrackDetailView,
 )
 from .following import views as following_views
+from .recommendations import views as recommendation_views
 
 app_name = "music"
 
@@ -53,6 +54,28 @@ urlpatterns = [
         "artists/<str:slug>/unfollow/",
         following_views.unfollow_artist,
         name="unfollow_artist",
+    ),
+    path(
+        "recommendations/",
+        recommendation_views.recommendations_page,
+        name="recommendations",
+    ),
+    path(
+        "recommendations/hidden/",
+        recommendation_views.dismissed_recommendations_page,
+        name="dismissed_recommendations",
+    ),
+
+    path(
+        "recommendations/<int:track_id>/dismiss/",
+        recommendation_views.dismiss_recommendation,
+        name="dismiss_recommendation",
+    ),
+
+    path(
+        "recommendations/<int:track_id>/restore/",
+        recommendation_views.restore_recommendation,
+        name="restore_recommendation",
     ),
     path(
         "new-releases/",

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Скрытые рекомендации — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <h1>Скрытые рекомендации</h1>
+
+        <p class="music-meta">
+            Эти композиции не показываются в вашей
+            персональной подборке.
+        </p>
+
+        {% for dismissal in dismissals %}
+            <div
+                    class="studio-release"
+                    data-dismissed-track="{{ dismissal.track_id }}"
+            >
+                <div>
+                    <strong>{{ dismissal.track.title }}</strong>
+
+                    <span class="music-meta">
+                    Скрыто {{ dismissal.created_at|date:"d.m.Y" }}
+                </span>
+                </div>
+
+                <button
+                        type="button"
+                        class="recommendation-dismiss js-restore-recommendation"
+                        data-url="{% url 'music:restore_recommendation' dismissal.track_id %}"
+                >
+                    Вернуть в рекомендации
+                </button>
+            </div>
+        {% empty %}
+            <p class="empty-state">
+                Вы пока не скрывали рекомендации.
+            </p>
+        {% endfor %}
+
+        {% include "includes/pagination.html" %}
+
+        <p>
+            <a href="{% url 'music:recommendations' %}">
+                Вернуться к рекомендациям
+            </a>
+        </p>
+
+    </section>
+{% endblock %}

@@ -8,7 +8,7 @@ from .models import (
     Genre,
     PublicationStatus,
     Track,
-    TrackArtist, ArtistFollow,
+    TrackArtist, ArtistFollow, RecommendationDismissal,
 )
 
 
@@ -147,6 +147,27 @@ class ArtistFollowAdmin(admin.ModelAdmin):
     autocomplete_fields = (
         "user",
         "artist",
+    )
+
+    readonly_fields = ("created_at",)
+
+
+@admin.register(RecommendationDismissal)
+class RecommendationDismissalAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "track",
+        "created_at",
+    )
+
+    search_fields = (
+        "user__username",
+        "track__title",
+    )
+
+    autocomplete_fields = (
+        "user",
+        "track",
     )
 
     readonly_fields = ("created_at",)

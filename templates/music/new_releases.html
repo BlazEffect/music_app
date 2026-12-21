@@ -46,5 +46,11 @@
                 {% endif %}
             </div>
         {% endif %}
+
+        <footer class="release-feed-footer">
+            <a class="release-feed-link" href="{% url 'music:recommendations' %}">
+                Персональные рекомендации {% include "includes/icon.html" with name="chevron-right" only %}
+            </a>
+        </footer>
     </section>
 {% endblock %}
