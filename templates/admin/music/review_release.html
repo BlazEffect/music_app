@@ -1,0 +1,116 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+    <div id="content-main">
+
+        <h2>Информация о релизе</h2>
+
+        <table>
+            <tbody>
+            <tr>
+                <th>Название</th>
+                <td>{{ release.title }}</td>
+            </tr>
+            <tr>
+                <th>Тип объекта</th>
+                <td>{{ opts.verbose_name }}</td>
+            </tr>
+            <tr>
+                <th>Статус</th>
+                <td>{{ release.get_status_display }}</td>
+            </tr>
+            <tr>
+                <th>Дата отправки</th>
+                <td>
+                    {{ release.submitted_at|date:"d.m.Y H:i" }}
+                </td>
+            </tr>
+
+            {% if release.artist %}
+                <tr>
+                    <th>Исполнитель альбома</th>
+                    <td>{{ release.artist.name }}</td>
+                </tr>
+            {% endif %}
+
+            {% if release.album %}
+                <tr>
+                    <th>Альбом</th>
+                    <td>
+                        {{ release.album.title }}
+                        ({{ release.album.get_status_display }})
+                    </td>
+                </tr>
+            {% endif %}
+
+            {% if release.audio_file %}
+                <tr>
+                    <th>Аудиофайл</th>
+                    <td>
+                        <audio controls preload="metadata">
+                            <source
+                                    src="{{ release.audio_file.url }}"
+                                    type="audio/mpeg"
+                            >
+                            Ваш браузер не поддерживает аудио.
+                        </audio>
+                    </td>
+                </tr>
+            {% endif %}
+
+            {% if release.cover %}
+                <tr>
+                    <th>Обложка</th>
+                    <td>
+                        <img
+                                src="{{ release.cover.url }}"
+                                alt="Обложка релиза"
+                                width="180"
+                        >
+                    </td>
+                </tr>
+            {% endif %}
+            </tbody>
+        </table>
+
+        <h2>Решение модератора</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <fieldset class="module aligned">
+                <div class="form-row">
+                    {{ form.decision.errors }}
+                    {{ form.decision.label_tag }}
+                    {{ form.decision }}
+                </div>
+
+                <div class="form-row">
+                    {{ form.reason.errors }}
+                    {{ form.reason.label_tag }}
+                    {{ form.reason }}
+                    <p class="help">
+                        Причина обязательна при отклонении релиза.
+                    </p>
+                </div>
+            </fieldset>
+
+            <div class="submit-row">
+                <input
+                        type="submit"
+                        value="Сохранить решение"
+                        class="default"
+                >
+
+                <a href="{{ changelist_url }}">
+                    Отмена
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+    <section class="container auth-page">
+
+        <p class="eyebrow">{{ artist.name }}</p>
+        <h1>{{ page_title }}</h1>
+
+        <form
+                method="post"
+                action="{{ action_url }}"
+                enctype="multipart/form-data"
+                data-ajax-form
+        >
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="primary-button">
+                Сохранить черновик
+            </button>
+        </form>
+
+        <p class="music-meta">
+            После сохранения альбом появится в кабинете.
+            Когда он будет готов, отправьте его на модерацию.
+        </p>
+
+        <a href="{% url 'studio:artist_detail' artist.pk %}">
+            Назад к исполнителю
+        </a>
+
+    </section>
+{% endblock %}

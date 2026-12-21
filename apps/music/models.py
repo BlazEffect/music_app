@@ -121,7 +121,9 @@ class Genre(models.Model):
 
 class PublicationStatus(models.TextChoices):
     DRAFT = "draft", "Черновик"
+    PENDING = "pending", "На модерации"
     PUBLISHED = "published", "Опубликовано"
+    REJECTED = "rejected", "Отклонено"
 
 
 class Album(models.Model):
@@ -164,6 +166,33 @@ class Album(models.Model):
         max_length=20,
         choices=PublicationStatus.choices,
         default=PublicationStatus.DRAFT,
+    )
+    submitted_at = models.DateTimeField(
+        "Отправлен на модерацию",
+        null=True,
+        blank=True,
+    )
+
+    reviewed_at = models.DateTimeField(
+        "Дата проверки",
+        null=True,
+        blank=True,
+    )
+
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_albums",
+        verbose_name="Проверил",
+    )
+
+    moderation_note = models.TextField(
+        "Комментарий модератора",
+        blank=True,
+        default="",
+        max_length=2000,
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -275,6 +304,33 @@ class Track(models.Model):
         max_length=20,
         choices=PublicationStatus.choices,
         default=PublicationStatus.DRAFT,
+    )
+    submitted_at = models.DateTimeField(
+        "Отправлен на модерацию",
+        null=True,
+        blank=True,
+    )
+
+    reviewed_at = models.DateTimeField(
+        "Дата проверки",
+        null=True,
+        blank=True,
+    )
+
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_tracks",
+        verbose_name="Проверил",
+    )
+
+    moderation_note = models.TextField(
+        "Комментарий модератора",
+        blank=True,
+        default="",
+        max_length=2000,
     )
     objects = TrackQuerySet.as_manager()
     uploaded_by = models.ForeignKey(

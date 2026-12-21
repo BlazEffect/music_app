@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Управление: {{ artist.name }}
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="studio-artist-heading">
+            <div>
+                <p class="eyebrow">Кабинет исполнителя</p>
+                <h1>{{ artist.name }}</h1>
+            </div>
+
+            <div class="studio-artist-actions">
+                <a href="{% url 'studio:artist_edit' artist.pk %}" class="studio-artist-action">
+                    {% include "includes/icon.html" with name="edit" only %}
+                    <span>Редактировать профиль</span>
+                </a>
+
+                {% if is_artist_owner %}
+                    <a href="{% url 'studio:artist_managers' artist.pk %}" class="studio-artist-action">
+                        Менеджеры
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="content-section">
+            <div class="section-heading-row">
+                <h2>Мои альбомы</h2>
+
+                <a href="{% url 'studio:album_new' artist.pk %}"
+                   class="primary-button">
+                    {% include "includes/icon.html" with name="plus" only %} Новый альбом
+                </a>
+            </div>
+
+            {% for album in albums %}
+                <article class="studio-release">
+                    <div>
+                        <strong>{{ album.title }}</strong>
+
+                        {% include "music/studio/_release_status.html" with release=album %}
+
+                        {% if album.moderation_note %}
+                            <p class="music-meta">
+                                Комментарий модератора:
+                                {{ album.moderation_note }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="studio-actions">
+                        {% if album.status == "draft" %}
+                            <a href="{% url 'studio:album_edit' artist.pk album.pk %}">
+                                Редактировать
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'studio:album_submit' artist.pk album.pk %}"
+                                  data-ajax-form>
+                                {% csrf_token %}
+                                <button type="submit">
+                                    На модерацию
+                                </button>
+                            </form>
+                        {% elif album.status == "rejected" %}
+                            <form method="post"
+                                  action="{% url 'studio:album_draft' artist.pk album.pk %}"
+                                  data-ajax-form>
+                                {% csrf_token %}
+                                <button type="submit">
+                                    Вернуть в черновик
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p>Альбомов пока нет.</p>
+            {% endfor %}
+        </section>
+
+        <section class="content-section">
+            <div class="section-heading-row">
+                <h2>Мои композиции</h2>
+
+                <a href="{% url 'studio:track_new' artist.pk %}"
+                   class="primary-button">
+                    {% include "includes/icon.html" with name="plus" only %} Загрузить трек
+                </a>
+            </div>
+
+            {% for track in tracks %}
+                <article class="studio-release">
+                    <div>
+                        <strong>{{ track.title }}</strong>
+
+                        {% include "music/studio/_release_status.html" with release=track %}
+
+                        {% if track.album %}
+                            <p class="music-meta">
+                                Альбом: {{ track.album.title }}
+                            </p>
+                        {% endif %}
+
+                        {% if track.moderation_note %}
+                            <p class="music-meta">
+                                Комментарий модератора:
+                                {{ track.moderation_note }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="studio-actions">
+                        {% if track.status == "draft" or is_artist_owner and track.status == "published" and track.primary_artist_id == artist.pk %}
+                            <a href="{% url 'studio:track_edit' artist.pk track.pk %}">
+                                Редактировать
+                            </a>
+                        {% endif %}
+
+                        {% if track.status == "draft" %}
+                            <form method="post"
+                                  action="{% url 'studio:track_submit' artist.pk track.pk %}"
+                                  data-ajax-form>
+                                {% csrf_token %}
+                                <button type="submit">
+                                    На модерацию
+                                </button>
+                            </form>
+                        {% elif track.status == "rejected" %}
+                            <form method="post"
+                                  action="{% url 'studio:track_draft' artist.pk track.pk %}"
+                                  data-ajax-form>
+                                {% csrf_token %}
+                                <button type="submit">
+                                    Вернуть в черновик
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p>Композиции пока не загружены.</p>
+            {% endfor %}
+        </section>
+
+    </section>
+{% endblock %}

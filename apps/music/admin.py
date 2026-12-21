@@ -1,10 +1,12 @@
 from django.contrib import admin
 
+from .moderation.admin import ModerationAdminMixin
 from .models import (
     Album,
     Artist,
     ArtistMember,
     Genre,
+    PublicationStatus,
     Track,
     TrackArtist,
 )
@@ -33,6 +35,7 @@ class GenreAdmin(admin.ModelAdmin):
 
 @admin.register(Album)
 class AlbumAdmin(
+    ModerationAdminMixin,
     admin.ModelAdmin,
 ):
     list_display = (
@@ -41,6 +44,7 @@ class AlbumAdmin(
         "release_type",
         "release_date",
         "status",
+        "review_link",
     )
 
     list_filter = (
@@ -74,6 +78,7 @@ class TrackArtistInline(admin.TabularInline):
 
 @admin.register(Track)
 class TrackAdmin(
+    ModerationAdminMixin,
     admin.ModelAdmin,
 ):
     list_display = (
@@ -82,6 +87,7 @@ class TrackAdmin(
         "duration",
         "status",
         "release_date",
+        "review_link",
     )
     list_filter = (
         "status",
@@ -94,11 +100,20 @@ class TrackAdmin(
         "artists__name",
     )
     autocomplete_fields = ["album"]
-    raw_id_fields = ("uploaded_by",)
+    raw_id_fields = ("uploaded_by", "reviewed_by")
     filter_horizontal = ["genres"]
     prepopulated_fields = {"slug": ("title",)}
     inlines = [TrackArtistInline]
     date_hierarchy = "release_date"
+
+    def get_readonly_fields(self, request, obj=None):
+        if not self.has_change_permission(request, obj):
+            return (*super().get_readonly_fields(request, obj), "uploaded_by")
+
+        if obj is not None and obj.status == PublicationStatus.PENDING:
+            return (*super().get_readonly_fields(request, obj), "review_link")
+
+        return self.readonly_fields
 
     def get_queryset(self, request):
         return (

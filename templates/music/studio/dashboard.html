@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}Кабинет исполнителя{% endblock %}
+
+{% block content %}
+<section class="container catalog-section">
+    <h1>Мои исполнители</h1>
+
+    <p class="music-meta">
+        Здесь отображаются исполнители, которыми вы управляете.
+    </p>
+
+    <div class="music-grid">
+        {% for membership in memberships %}
+            <article class="music-card">
+                <a href="{% url 'studio:artist_detail' membership.artist.pk %}">
+                    {% if membership.artist.image %}
+                        <img
+                            src="{{ membership.artist.image.url }}"
+                            alt="{{ membership.artist.name }}"
+                            class="music-cover artist-cover"
+                        >
+                    {% else %}
+                        <div class="music-cover artist-cover cover-placeholder">
+                            {% include "includes/icon.html" with name="artists" only %}
+                        </div>
+                    {% endif %}
+
+                    <h3>{{ membership.artist.name }}</h3>
+                </a>
+
+                <p class="music-meta">
+                    {{ membership.get_role_display }}
+                </p>
+            </article>
+        {% empty %}
+            <p>
+                Вам пока не назначен ни один исполнитель.
+                Обратитесь к администратору сервиса.
+            </p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

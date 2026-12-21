@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование исполнителя{% endblock %}
+
+{% block content %}
+    <section class="container auth-page">
+
+        <h1>Редактирование исполнителя</h1>
+        <p class="music-meta">{{ artist.name }}</p>
+
+        <form
+                method="post"
+                action="{{ action_url }}"
+                enctype="multipart/form-data"
+                data-ajax-form
+        >
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="primary-button">
+                Сохранить изменения
+            </button>
+        </form>
+
+        <p>
+            <a href="{% url 'studio:artist_detail' artist.pk %}">
+                Вернуться в кабинет
+            </a>
+        </p>
+
+    </section>
+{% endblock %}

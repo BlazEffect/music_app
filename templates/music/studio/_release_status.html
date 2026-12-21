@@ -1,0 +1,9 @@
+{% if release.status == "draft" %}
+    <span class="release-status status-draft">Черновик</span>
+{% elif release.status == "pending" %}
+    <span class="release-status status-pending">На модерации</span>
+{% elif release.status == "published" %}
+    <span class="release-status status-published">Опубликовано</span>
+{% elif release.status == "rejected" %}
+    <span class="release-status status-rejected">Отклонено</span>
+{% endif %}

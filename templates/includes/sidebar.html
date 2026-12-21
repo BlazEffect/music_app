@@ -32,6 +32,12 @@
 
     {% if user.is_authenticated %}
         <div class="sidebar-bottom">
+            <a href="{% url 'studio:dashboard' %}"
+               data-nav="studio">
+                {% include "includes/icon.html" with name="studio" only %}
+                Кабинет исполнителя
+            </a>
+
             <a href="{% url 'user_profile' user.username %}">
                 {% include "includes/icon.html" with name="profile" only %}
                 {{ user.username }}

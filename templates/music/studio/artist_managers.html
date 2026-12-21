@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Менеджеры исполнителя{% endblock %}
+
+{% block content %}
+    <section class="container auth-page">
+        <h1>Менеджеры исполнителя</h1>
+        <p class="music-meta">{{ artist.name }}</p>
+
+        <form method="post" action="{% url 'studio:artist_manager_add' artist.pk %}" data-ajax-form>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="primary-button">Добавить менеджера</button>
+        </form>
+
+        <section class="content-section" aria-label="Список менеджеров">
+            {% for manager in managers %}
+                <article class="studio-release">
+                    <span>{{ manager.user.username }}</span>
+                    <div class="studio-actions">
+                        <form method="post"
+                              action="{% url 'studio:artist_manager_remove' artist.pk manager.pk %}"
+                              data-ajax-form>
+                            {% csrf_token %}
+                            <button type="submit" aria-label="Отозвать доступ у {{ manager.user.username }}">
+                                Отозвать доступ
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            {% empty %}
+                <p>Менеджеры пока не назначены.</p>
+            {% endfor %}
+        </section>
+
+        <p><a href="{% url 'studio:artist_detail' artist.pk %}">Вернуться в кабинет</a></p>
+    </section>
+{% endblock %}

@@ -42,6 +42,10 @@ urlpatterns = [
 
     path("", include("apps.music.urls")),
 
+    path(
+        "studio/",
+        include("apps.music.studio.urls"),
+    ),
 ]
 
 if settings.DEBUG:

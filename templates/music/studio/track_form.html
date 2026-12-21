@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+    <section class="container auth-page">
+
+        <p class="eyebrow">{{ artist.name }}</p>
+        <h1>{{ page_title }}</h1>
+
+        <p class="music-meta">
+            Основной исполнитель: {{ artist.name }}
+        </p>
+
+        {% if track.status == "published" %}
+            <p>
+                После сохранения изменений композиция станет черновиком и временно
+                исчезнет из каталога. Отправьте её на модерацию из кабинета.
+                После одобрения композиция снова появится в каталоге.
+            </p>
+        {% endif %}
+
+        <form
+                method="post"
+                action="{{ action_url }}"
+                enctype="multipart/form-data"
+                data-ajax-form
+        >
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="primary-button">
+                Сохранить композицию
+            </button>
+        </form>
+
+        <p class="music-meta">
+            Поддерживается MP3 размером до 30 МБ.
+            Продолжительность укажите в секундах.
+        </p>
+
+        <a href="{% url 'studio:artist_detail' artist.pk %}">
+            Назад к исполнителю
+        </a>
+
+    </section>
+{% endblock %}
