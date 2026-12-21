@@ -44,6 +44,8 @@ urlpatterns = [
 
     path("", include("apps.music.urls")),
 
+    path("", include("apps.playlists.urls")),
+
     path(
         "studio/",
         include("apps.music.studio.urls"),

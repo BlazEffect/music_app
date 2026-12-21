@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <h1>Любимые композиции</h1>
+
+        <div class="music-grid">
+
+            {% for favorite in favorites %}
+                {% include "includes/track_card.html" with track=favorite.track %}
+            {% empty %}
+                <p>Вы ещё не добавили музыку в избранное.</p>
+            {% endfor %}
+
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}{{ playlist.title }} — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+    <section class="container detail-page playlist-detail">
+
+        <header class="playlist-header">
+
+            <div class="playlist-cover">
+                {% if playlist.cover %}
+                    <img
+                            src="{{ playlist.cover.url }}"
+                            alt=""
+                    >
+                {% else %}
+                    {% include "includes/icon.html" with name="music" only %}
+                {% endif %}
+            </div>
+
+            <div class="playlist-heading">
+                <p class="eyebrow">
+                    {% if playlist.is_public %}
+                        Публичный плейлист
+                    {% else %}
+                        Приватный плейлист
+                    {% endif %}
+                </p>
+
+                <h1>{{ playlist.title }}</h1>
+                {% if playlist.description %}
+                    <p class="playlist-description">{{ playlist.description|linebreaksbr }}</p>
+                {% endif %}
+                <p class="music-meta">Автор: {{ playlist.owner.username }}</p>
+
+                {% if is_owner %}
+                    <div class="playlist-header-actions">
+                        <a class="playlist-secondary-button" href="{% url 'playlists:edit' playlist.pk %}">
+                            {% include "includes/icon.html" with name="edit" only %} Редактировать
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'playlists:delete' playlist.pk %}"
+                              data-ajax-form
+                              data-confirm="Удалить плейлист?">
+                            {% csrf_token %}
+                            <button type="submit" class="playlist-secondary-button">Удалить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <section class="playlist-track-section" aria-labelledby="playlist-tracks-heading">
+            <h2 id="playlist-tracks-heading">Композиции <span>{{ items|length }}</span></h2>
+
+            {% if is_owner %}
+                <details class="playlist-add-panel">
+                    <summary>{% include "includes/icon.html" with name="plus" only %} Добавить композиции</summary>
+
+                    <section
+                            class="playlist-bulk-editor"
+                            data-playlist-bulk-editor
+                            data-search-url="{% url 'playlists:tracks_search' playlist.pk %}"
+                            data-add-url="{% url 'playlists:bulk_add_tracks' playlist.pk %}"
+                    >
+
+                        <label for="playlist-track-search">
+                            Поиск по каталогу
+                        </label>
+
+                        <input
+                                id="playlist-track-search"
+                                type="search"
+                                class="playlist-track-search"
+                                placeholder="Название трека или исполнитель"
+                                autocomplete="off"
+                                maxlength="100"
+                                data-bulk-search-input
+                        >
+
+                        <div
+                                class="playlist-bulk-results"
+                                data-bulk-search-results
+                                aria-live="polite"
+                        ></div>
+
+                        <div class="playlist-bulk-selected">
+                            <h3>
+                                Выбрано композиций:
+                                <span data-bulk-selected-count>0</span>
+                            </h3>
+
+                            <div data-bulk-selected-items></div>
+                        </div>
+
+                        <button
+                                type="button"
+                                class="primary-button"
+                                data-bulk-add-button
+                                disabled
+                        >
+                            Добавить выбранные
+                        </button>
+
+                    </section>
+                </details>
+            {% endif %}
+
+            <div class="playlist-items">
+                {% for item in items %}
+                    <article class="playlist-item">
+
+                        <span class="playlist-position">{{ item.position }}</span>
+
+                        {% if item.is_playable %}
+                            <button
+                                    type="button"
+                                    class="track-play-button js-play-track"
+                                    aria-label="Воспроизвести {{ item.track.title }}"
+                                    data-track-id="{{ item.track.pk }}"
+                                    data-playlist-item-id="{{ item.pk }}"
+                                    data-title="{{ item.track.title }}"
+                                    data-artist="{% for artist in item.track.artists.all %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+                                    data-audio-url="{{ item.track.audio_file.url }}"
+                                    data-cover-url="{% if item.track.cover %}{{ item.track.cover.url }}{% elif item.track.album and item.track.album.cover %}{{ item.track.album.cover.url }}{% endif %}"
+                            >
+                                {% include "includes/icon.html" with name="play" only %}
+                            </button>
+                        {% else %}
+                            <span class="playlist-unavailable" aria-hidden="true">
+                                {% include "includes/icon.html" with name="music" only %}
+                            </span>
+                        {% endif %}
+
+                        <div class="playlist-track-info">
+                        {% if item.is_playable %}
+                            <a href="{{ item.track.get_absolute_url }}">
+                                {{ item.track.title }}
+                            </a>
+                        {% else %}
+                            <span class="music-meta">
+                                {{ item.track.title }}
+                            </span>
+                        {% endif %}
+
+                            {% if item.is_playable %}
+                                <span class="music-meta">{% for artist in item.track.artists.all %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                            {% else %}
+                                <span class="music-meta">Композиция недоступна</span>
+                            {% endif %}
+                        </div>
+
+                        {% if is_owner %}
+                            <div class="playlist-actions">
+
+                                <form method="post"
+                                      action="{% url 'playlists:move_track' playlist.pk item.pk %}"
+                                      data-ajax-form>
+                                    {% csrf_token %}
+                                    <input type="hidden" name="direction" value="up">
+                                    <button type="submit" aria-label="Поднять трек">{% include "includes/icon.html" with name="arrow-up" only %}</button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'playlists:move_track' playlist.pk item.pk %}"
+                                      data-ajax-form>
+                                    {% csrf_token %}
+                                    <input type="hidden" name="direction" value="down">
+                                    <button type="submit" aria-label="Опустить трек">{% include "includes/icon.html" with name="arrow-down" only %}</button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'playlists:remove_track' playlist.pk item.pk %}"
+                                      data-ajax-form>
+                                    {% csrf_token %}
+                                    <button type="submit" aria-label="Удалить трек">
+                                        {% include "includes/icon.html" with name="trash" only %}
+                                    </button>
+                                </form>
+
+                            </div>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <p class="playlist-empty">В плейлисте пока нет композиций.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if is_owner %}
+            <details class="playlist-add-panel playlist-single-search"{% if search_query %} open{% endif %}>
+                <summary>Поиск и добавление одного трека</summary>
+
+                <form method="get" class="catalog-filters">
+                    <input
+                            type="search"
+                            name="q"
+                            value="{{ search_query }}"
+                            placeholder="Название трека или исполнителя"
+                    >
+
+                    <button type="submit" class="primary-button">
+                        Найти
+                    </button>
+                </form>
+
+                {% for track in search_results %}
+                    <div class="playlist-search-result">
+                        <span>{{ track.title }}</span>
+
+                        <form method="post"
+                              action="{% url 'playlists:add_track' playlist.pk %}"
+                              data-ajax-form>
+                            {% csrf_token %}
+
+                            <input
+                                    type="hidden"
+                                    name="track_id"
+                                    value="{{ track.pk }}"
+                            >
+
+                            <button type="submit">
+                                {% include "includes/icon.html" with name="plus" only %} Добавить
+                            </button>
+                        </form>
+                    </div>
+                {% empty %}
+                    {% if search_query %}
+                        <p>Подходящие композиции не найдены.</p>
+                    {% endif %}
+                {% endfor %}
+            </details>
+        {% endif %}
+
+    </section>
+{% endblock %}

@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+<section class="container auth-page">
+
+    <h1>{{ page_title }}</h1>
+
+    <form
+        method="post"
+        action="{{ action_url }}"
+        enctype="multipart/form-data"
+        data-ajax-form
+    >
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="form-errors" role="alert" hidden></div>
+
+        <button type="submit" class="primary-button">
+            Сохранить
+        </button>
+    </form>
+
+</section>
+{% endblock %}

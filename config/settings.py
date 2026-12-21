@@ -46,6 +46,7 @@ INSTALLED_APPS = [
 
     "apps.accounts",
     "apps.music",
+    "apps.playlists",
     "apps.player",
     "apps.core",
 ]

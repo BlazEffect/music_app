@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+
+{% block title %}Мои плейлисты — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+<section class="container catalog-section">
+
+    <div class="section-heading-row">
+        <h1>Мои плейлисты</h1>
+
+        <a class="primary-button"
+           href="{% url 'playlists:new' %}">
+            {% include "includes/icon.html" with name="plus" only %} Новый плейлист
+        </a>
+    </div>
+
+    <div class="music-grid">
+        {% for playlist in playlists %}
+            <article class="music-card">
+
+                <a href="{{ playlist.get_absolute_url }}">
+
+                    {% if playlist.cover %}
+                        <img
+                            src="{{ playlist.cover.url }}"
+                            alt="{{ playlist.title }}"
+                            class="music-cover"
+                        >
+                    {% else %}
+                        <div class="music-cover cover-placeholder">{% include "includes/icon.html" with name="playlist" only %}</div>
+                    {% endif %}
+
+                    <h3>{{ playlist.title }}</h3>
+                </a>
+
+                <p class="music-meta">
+                    {% if playlist.is_public %}
+                        Публичный
+                    {% else %}
+                        Приватный
+                    {% endif %}
+                </p>
+            </article>
+        {% empty %}
+            <p>У вас пока нет плейлистов.</p>
+        {% endfor %}
+    </div>
+
+</section>
+{% endblock %}

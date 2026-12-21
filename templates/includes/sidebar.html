@@ -35,6 +35,18 @@
             <p class="sidebar-label">Моя музыка</p>
 
             <nav class="sidebar-nav" aria-label="Моя музыка">
+                <a href="{% url 'playlists:list' %}"
+                   data-nav="playlists">
+                    {% include "includes/icon.html" with name="playlist" only %}
+                    Плейлисты
+                </a>
+
+                <a href="{% url 'playlists:favorites' %}"
+                   data-nav="favorites">
+                    {% include "includes/icon.html" with name="heart" only %}
+                    Избранное
+                </a>
+
                 <a href="{% url 'player:history' %}"
                    data-nav="history"
                 >
