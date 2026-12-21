@@ -9,6 +9,7 @@ x-django: &django
     DJANGO_SECURE_COOKIES: "True"
     DJANGO_TRUST_PROXY_HTTPS: "True"
     DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${CLOUDPUB_HOST:-}
+    DJANGO_CSRF_TRUSTED_ORIGINS: "${CLOUDPUB_HOST:+https://${CLOUDPUB_HOST}}"
     DB_NAME: ${DB_NAME:-music_app}
     DB_USER: ${DB_USER:-music_app}
     DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
