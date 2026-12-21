@@ -12,3 +12,8 @@ dependencies = [
     "pillow>=13.0.0",
     "psycopg2>=2.9.13",
 ]
+
+[dependency-groups]
+deploy = [
+    "gunicorn>=27,<28",
+]
