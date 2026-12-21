@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ artist.name }} — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <div class="container detail-page">
+
+        <header class="artist-header">
+
+            {% if artist.image %}
+                <img
+                        src="{{ artist.image.url }}"
+                        alt="{{ artist.name }}"
+                        class="artist-detail-image"
+                >
+            {% endif %}
+
+            <div>
+                <p class="eyebrow">Исполнитель</p>
+
+                <h1>{{ artist.name }}</h1>
+
+                {% if artist.biography %}
+                    <p>{{ artist.biography|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+
+        </header>
+
+        <section class="content-section">
+            <h2>Альбомы и релизы</h2>
+
+            <div class="music-grid">
+                {% for album in albums %}
+                    {% include "includes/album_card.html" with album=album %}
+                {% empty %}
+                    <p>У исполнителя пока нет опубликованных релизов.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="content-section">
+            <h2>Композиции</h2>
+
+            <div class="music-grid">
+                {% for track in tracks %}
+                    {% include "includes/track_card.html" with track=track %}
+                {% empty %}
+                    <p>Композиции пока не опубликованы.</p>
+                {% endfor %}
+            </div>
+
+            <div class="artist-track-actions">
+                <a href="{% url 'music:catalog' %}?q={{ artist.name|urlencode }}"
+                   class="primary-button"
+                >
+                    Смотреть все композиции
+                </a>
+            </div>
+        </section>
+
+    </div>
+{% endblock %}

@@ -1,5 +1,103 @@
+
 {% extends "base.html" %}
 
+{% block title %}
+    Главная — Яндекс.Музыка
+{% endblock %}
+
 {% block content %}
-    <h1>Music App</h1>
+<div class="container home-page">
+
+    <section class="hero-section">
+        <p class="eyebrow">Яндекс.Музыка</p>
+        <h1>Твоя музыка. Твои правила.</h1>
+        <p>
+            Открывай новые композиции,
+            изучай исполнителей и собирай
+            собственную музыкальную коллекцию.
+        </p>
+
+        <a href="{% url 'music:catalog' %}"
+           class="primary-button">
+            Открыть каталог
+        </a>
+    </section>
+
+    <section class="content-section">
+
+        <div class="section-heading-row">
+            <h2>Новые композиции</h2>
+
+            <a href="{% url 'music:catalog' %}">
+                Все треки
+            </a>
+        </div>
+
+        <div class="music-grid">
+            {% for track in latest_tracks %}
+                {% include "includes/track_card.html" with track=track %}
+            {% empty %}
+                <p>Композиции скоро появятся.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+
+    <section class="content-section">
+
+        <h2>Новые релизы</h2>
+
+        <div class="music-grid">
+            {% for album in latest_albums %}
+                {% include "includes/album_card.html" with album=album %}
+            {% empty %}
+                <p>Релизы скоро появятся.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+
+    <section class="content-section">
+
+        <div class="section-heading-row">
+            <h2>Исполнители</h2>
+
+            <a href="{% url 'music:artist_list' %}">
+                Все исполнители
+            </a>
+        </div>
+
+        <div class="music-grid">
+            {% for artist in featured_artists %}
+
+                <article class="music-card">
+                    <a href="{{ artist.get_absolute_url }}">
+
+                        {% if artist.image %}
+                            <img
+                                src="{{ artist.image.url }}"
+                                alt="{{ artist.name }}"
+                                class="music-cover artist-cover"
+                            >
+                        {% else %}
+                            <div class="music-cover artist-cover cover-placeholder">
+                                {% include "includes/icon.html" with name="artists" only %}
+                            </div>
+                        {% endif %}
+
+                        <h3 class="music-title">
+                            {{ artist.name }}
+                        </h3>
+
+                    </a>
+                </article>
+
+            {% empty %}
+                <p>Исполнители скоро появятся.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+
+</div>
 {% endblock %}

@@ -1,0 +1,39 @@
+<article class="music-card album-card">
+
+    <a href="{{ album.get_absolute_url }}" class="card-link">
+
+        {% if album.cover %}
+            <img
+                    src="{{ album.cover.url }}"
+                    alt="{{ album.title }}"
+                    class="music-cover"
+                    loading="lazy"
+            >
+        {% else %}
+            <div class="music-cover cover-placeholder">
+                {% include "includes/icon.html" with name="library" only %}
+            </div>
+        {% endif %}
+
+        <h3 class="music-title">
+            {{ album.title }}
+        </h3>
+
+    </a>
+
+    <p class="music-subtitle">
+        <a href="{{ album.artist.get_absolute_url }}">
+            {{ album.artist.name }}
+        </a>
+    </p>
+
+    <p class="music-meta">
+        {% if card_release_date %}
+            <time datetime="{{ card_release_date|date:'Y-m-d' }}">{{ card_release_date|date:"d.m.Y" }}</time>
+        {% else %}
+            {{ album.release_date|date:"Y" }}
+        {% endif %}
+        · {{ album.get_release_type_display }}
+    </p>
+
+</article>

@@ -1,0 +1,22 @@
+{% if is_paginated %}
+    <nav class="pagination" aria-label="Страницы каталога">
+
+        {% if page_obj.has_previous %}
+            <a href="{% querystring page=page_obj.previous_page_number %}">
+                {% include "includes/icon.html" with name="chevron-left" only %} Назад
+            </a>
+        {% endif %}
+
+        <span>
+        Страница {{ page_obj.number }}
+        из {{ page_obj.paginator.num_pages }}
+    </span>
+
+        {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}">
+                Далее {% include "includes/icon.html" with name="chevron-right" only %}
+            </a>
+        {% endif %}
+
+    </nav>
+{% endif %}

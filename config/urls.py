@@ -40,6 +40,7 @@ urlpatterns = [
         include("apps.core.urls"),
     ),
 
+    path("", include("apps.music.urls")),
 
 ]
 

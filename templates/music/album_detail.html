@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ album.title }} — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <div class="container detail-page">
+
+        <header class="album-header">
+
+            {% if album.cover %}
+                <img
+                        src="{{ album.cover.url }}"
+                        alt="{{ album.title }}"
+                        class="album-detail-image"
+                >
+            {% endif %}
+
+            <div>
+                <p class="eyebrow">
+                    {{ album.get_release_type_display }}
+                </p>
+
+                <h1>{{ album.title }}</h1>
+
+                <p>
+                    <a href="{{ album.artist.get_absolute_url }}">
+                        {{ album.artist.name }}
+                    </a>
+                </p>
+
+                <p>{{ album.release_date|date:"d.m.Y" }}</p>
+            </div>
+
+        </header>
+
+        <section class="content-section">
+
+            <h2>Список композиций</h2>
+
+            <div class="track-list">
+                {% for track in tracks %}
+                    <div class="track-list-item">
+
+                        <span>{{ forloop.counter }}</span>
+
+                        <a href="{{ track.get_absolute_url }}">
+                            {{ track.title }}
+                        </a>
+
+                        <span>{{ track.duration }} сек.</span>
+
+                    </div>
+                {% empty %}
+                    <p>В альбоме пока нет опубликованных треков.</p>
+                {% endfor %}
+            </div>
+
+        </section>
+
+    </div>
+{% endblock %}

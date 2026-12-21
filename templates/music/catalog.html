@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Каталог музыки — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="catalog-section container">
+
+        <div class="section-heading">
+            <h1>Каталог музыки</h1>
+            <p>Находи новые композиции и исполнителей.</p>
+        </div>
+
+        <form method="get" class="catalog-filters">
+
+            <div class="filter-field">
+                <label for="search">Поиск</label>
+                <input
+                        id="search"
+                        type="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Трек, альбом или исполнитель"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="genre">Жанр</label>
+                <select name="genre" id="genre">
+                    <option value="">Все жанры</option>
+
+                    {% for genre in genres %}
+                        <option
+                                value="{{ genre.slug }}"
+                                {% if selected_genre == genre.slug %}selected{% endif %}
+                        >
+                            {{ genre.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="sort">Сортировка</label>
+                <select name="sort" id="sort">
+                    <option value="newest"
+                            {% if selected_sort == "newest" %}selected{% endif %}>
+                        Сначала новые
+                    </option>
+
+                    <option value="oldest"
+                            {% if selected_sort == "oldest" %}selected{% endif %}>
+                        Сначала старые
+                    </option>
+
+                    <option value="title"
+                            {% if selected_sort == "title" %}selected{% endif %}>
+                        По названию
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Найти
+            </button>
+
+        </form>
+
+        <div class="music-grid">
+            {% for track in tracks %}
+                {% include "includes/track_card.html" with track=track %}
+            {% empty %}
+                <p class="empty-state">
+                    По вашему запросу ничего не найдено.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}

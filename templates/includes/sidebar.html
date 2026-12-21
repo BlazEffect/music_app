@@ -1,0 +1,61 @@
+{% load static %}
+
+<aside class="sidebar" id="sidebar">
+    <a href="{% url 'core:home' %}" class="sidebar-logo">
+        <img class="logo-icon" src="{% static 'icons/yandex-music.svg' %}" width="32" height="32" alt="">
+        <span>Яндекс.Музыка</span>
+    </a>
+
+    <div class="sidebar-section">
+        <p class="sidebar-label">Обзор</p>
+
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+            <a href="{% url 'core:home' %}"
+               data-nav="home">
+                {% include "includes/icon.html" with name="home" only %}
+                Главная
+            </a>
+
+            <a href="{% url 'music:catalog' %}"
+               data-nav="catalog">
+                {% include "includes/icon.html" with name="library" only %}
+                Каталог
+            </a>
+
+            <a href="{% url 'music:artist_list' %}"
+               data-nav="artists">
+                {% include "includes/icon.html" with name="artists" only %}
+                Исполнители
+            </a>
+        </nav>
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="sidebar-bottom">
+            <a href="{% url 'user_profile' user.username %}">
+                {% include "includes/icon.html" with name="profile" only %}
+                {{ user.username }}
+            </a>
+
+            <form method="post"
+                  action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">
+                    {% include "includes/icon.html" with name="logout" only %}
+                    Выйти
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <div class="sidebar-bottom">
+            <a href="{% url 'accounts:login' %}">
+                {% include "includes/icon.html" with name="login" only %}
+                Войти
+            </a>
+            <a href="{% url 'accounts:register' %}">
+                {% include "includes/icon.html" with name="user-plus" only %}
+                Регистрация
+            </a>
+        </div>
+    {% endif %}
+</aside>

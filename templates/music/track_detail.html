@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ track.title }} — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container detail-page">
+
+        <div class="track-detail">
+
+            {% if track.cover %}
+                <img
+                        src="{{ track.cover.url }}"
+                        alt="{{ track.title }}"
+                        class="album-detail-image"
+                >
+            {% elif track.album and track.album.cover %}
+                <img
+                        src="{{ track.album.cover.url }}"
+                        alt="{{ track.title }}"
+                        class="album-detail-image"
+                >
+            {% endif %}
+
+            <div>
+                <p class="eyebrow">Композиция</p>
+                <h1>{{ track.title }}</h1>
+
+                <div class="track-artists">
+                    {% for artist in track.artists.all %}
+                        <a href="{{ artist.get_absolute_url }}">
+                            {{ artist.name }}
+                        </a>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if track.album %}
+                    <p>
+                        Альбом:
+                        <a href="{{ track.album.get_absolute_url }}">
+                            {{ track.album.title }}
+                        </a>
+                    </p>
+                {% endif %}
+
+                <p>
+                    Дата выпуска:
+                    {{ track.release_date|date:"d.m.Y" }}
+                </p>
+
+                <p>
+                    Длительность:
+                    {{ track.duration }} сек.
+                </p>
+
+                <p>
+                    Жанры:
+                    {% for genre in track.genres.all %}
+                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Не указаны
+                    {% endfor %}
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Исполнители — Яндекс.Музыка{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <h1>Исполнители</h1>
+
+        <form method="get" class="artist-search">
+            <input
+                    type="search"
+                    name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="Поиск исполнителей"
+            >
+            <button type="submit" class="primary-button">
+                Найти
+            </button>
+        </form>
+
+        <div class="music-grid">
+
+            {% for artist in artists %}
+                <article class="music-card">
+
+                    <a href="{{ artist.get_absolute_url }}">
+                        {% if artist.image %}
+                            <img
+                                    src="{{ artist.image.url }}"
+                                    alt="{{ artist.name }}"
+                                    class="music-cover artist-cover"
+                                    loading="lazy"
+                            >
+                        {% else %}
+                            <div class="music-cover artist-cover cover-placeholder">
+                                {% include "includes/icon.html" with name="artists" only %}
+                            </div>
+                        {% endif %}
+
+                        <h3 class="music-title">
+                            {{ artist.name }}
+                        </h3>
+                    </a>
+
+                </article>
+            {% empty %}
+                <p>Исполнители не найдены.</p>
+            {% endfor %}
+
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}

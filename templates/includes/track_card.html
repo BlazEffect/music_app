@@ -1,0 +1,46 @@
+<article class="music-card track-card">
+
+    <a href="{{ track.get_absolute_url }}" class="card-link">
+
+        {% if track.cover %}
+            <img
+                    src="{{ track.cover.url }}"
+                    alt="Обложка: {{ track.title }}"
+                    class="music-cover"
+                    loading="lazy"
+            >
+        {% elif track.album and track.album.cover %}
+            <img
+                    src="{{ track.album.cover.url }}"
+                    alt="Обложка: {{ track.title }}"
+                    class="music-cover"
+                    loading="lazy"
+            >
+        {% else %}
+            <div class="music-cover cover-placeholder">
+                {% include "includes/icon.html" with name="music" only %}
+            </div>
+        {% endif %}
+
+        <h3 class="music-title">{{ track.title }}</h3>
+
+    </a>
+
+    <div class="music-subtitle">
+        {% for artist in track.artists.all %}
+            <a href="{{ artist.get_absolute_url }}">
+                {{ artist.name }}
+            </a>{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Исполнитель не указан
+        {% endfor %}
+    </div>
+
+    <div class="music-meta">
+        {{ track.duration }} сек.
+        {% if card_release_date %}
+            · <time datetime="{{ card_release_date|date:'Y-m-d' }}">{{ card_release_date|date:"d.m.Y" }}</time>
+        {% endif %}
+    </div>
+
+</article>
