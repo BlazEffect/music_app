@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Уведомления — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <header class="notifications-header">
+            <div>
+                <p class="eyebrow">Активность</p>
+                <h1>Уведомления</h1>
+                <p class="music-meta">
+                    Новости исполнителей и решения по вашим релизам.
+                </p>
+            </div>
+
+            <div class="notifications-actions">
+                <button
+                        type="button"
+                        id="notifications-read-all"
+                        class="primary-button"
+                        data-url="{% url 'notifications:mark_all_read' %}"
+                >
+                    {% include "includes/icon.html" with name="check" only %}
+                    <span>Отметить всё прочитанным</span>
+                </button>
+
+                <a href="{% url 'notifications:settings' %}" class="notifications-action">
+                    {% include "includes/icon.html" with name="settings" only %}
+                    <span>Настройки</span>
+                </a>
+
+                <button
+                        type="button"
+                        id="notifications-delete-all"
+                        class="notifications-action notifications-action-danger"
+                        data-url="{% url 'notifications:delete_all' %}"
+                >
+                    {% include "includes/icon.html" with name="trash" only %}
+                    <span>Удалить всё</span>
+                </button>
+            </div>
+        </header>
+
+
+        <div class="notification-list">
+
+            {% for notification in notifications %}
+
+                <article
+                        class="notification-item {% if not notification.is_read %}is-unread{% endif %}"
+                        data-notification-id="{{ notification.pk }}"
+                >
+                    <div class="notification-icon" aria-hidden="true">
+                        {% if notification.kind == "new_album" %}
+                            {% include "includes/icon.html" with name="library" only %}
+                        {% elif notification.kind == "new_track" %}
+                            {% include "includes/icon.html" with name="music" only %}
+                        {% elif notification.kind == "approved" %}
+                            {% include "includes/icon.html" with name="check" only %}
+                        {% else %}
+                            {% include "includes/icon.html" with name="alert" only %}
+                        {% endif %}
+                    </div>
+
+                    <div class="notification-content">
+                        <a href="{{ notification.url }}"
+                           class="notification-title">
+                            {{ notification.title }}
+                        </a>
+
+                        <p>{{ notification.message }}</p>
+
+                        <time datetime="{{ notification.created_at|date:'c' }}">
+                            {{ notification.created_at|date:"d.m.Y H:i" }}
+                        </time>
+                    </div>
+
+                    {% if not notification.is_read %}
+                        <button
+                                type="button"
+                                class="notification-read js-notification-read"
+                                data-url="{% url 'notifications:mark_read' notification.pk %}"
+                                aria-label="Отметить уведомление прочитанным"
+                        >
+                            Прочитано
+                        </button>
+                    {% endif %}
+
+                    <button
+                            type="button"
+                            class="notification-danger-button js-notification-delete"
+                            data-url="{% url 'notifications:delete' notification.pk %}"
+                            aria-label="Удалить уведомление"
+                    >
+                        Удалить
+                    </button>
+                </article>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <h2>Пока уведомлений нет</h2>
+
+                    <p>
+                        Когда исполнители из ваших подписок
+                        выпустят новую музыку, вы узнаете об этом здесь.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}

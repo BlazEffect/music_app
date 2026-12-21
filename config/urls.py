@@ -54,6 +54,10 @@ urlpatterns = [
         "",
         include("apps.player.urls"),
     ),
+    path(
+        "",
+        include("apps.core.notification_urls",),
+    ),
 ]
 
 if settings.DEBUG:

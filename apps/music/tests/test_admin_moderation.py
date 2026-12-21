@@ -206,7 +206,7 @@ class AdminModerationTests(TestCase):
         self.assertEqual(track.moderation_note, "Необходимо заменить аудиофайл.")
         self.assertEqual(track.uploaded_by, self.listener)
 
-    def test_pending_track_must_use_review_form_to_reject(self):
+    def test_pending_track_must_use_review_form_to_reject_and_notify(self):
         track = Track.objects.create(
             title="Pending Track",
             slug="pending-track",
@@ -246,6 +246,7 @@ class AdminModerationTests(TestCase):
         self.assertEqual(track.title, "Updated Pending Track")
         self.assertEqual(track.status, PublicationStatus.PENDING)
         self.assertEqual(track.moderation_note, "")
+        self.assertFalse(self.listener.notifications.exists())
 
         response = self.client.post(
             review_url,
@@ -255,6 +256,9 @@ class AdminModerationTests(TestCase):
         track.refresh_from_db()
         self.assertEqual(track.status, PublicationStatus.REJECTED)
         self.assertEqual(track.reviewed_by, self.moderator)
+        notification = self.listener.notifications.get()
+        self.assertEqual(notification.kind, "rejected")
+        self.assertIn("Replace the audio file.", notification.message)
 
 
     def test_track_cannot_be_approved_before_album(self):

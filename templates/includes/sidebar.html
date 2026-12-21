@@ -67,6 +67,20 @@
                     {% include "includes/icon.html" with name="history" only %}
                     История прослушиваний
                 </a>
+                <a href="{% url 'notifications:list' %}"
+                   data-nav="notifications"
+                >
+                    {% include "includes/icon.html" with name="bell" only %}
+
+                    Уведомления
+
+                    <span
+                            id="notifications-badge"
+                            class="notifications-badge"
+                            role="img"
+                            hidden
+                    ></span>
+                </a>
             </nav>
         </div>
 

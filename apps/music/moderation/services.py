@@ -2,6 +2,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.notification_service import notify_review_result
+
 from ..models import Album, PublicationStatus, Track
 from ..permissions import can_manage_artist, can_moderate, get_artist_id
 
@@ -108,6 +110,11 @@ def review_release(obj, moderator, approve, reason=""):
 
     release.full_clean()
     release.save()
+
+    notify_review_result(
+        release,
+        approved=approve,
+    )
 
     return release
 

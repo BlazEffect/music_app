@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Настройки уведомлений — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="section-heading">
+            <p class="eyebrow">Персональные настройки</p>
+            <h1>Настройки уведомлений</h1>
+
+            <p class="music-meta">
+                Выберите, о каких событиях хотите получать
+                сообщения внутри Яндекс.Музыка.
+            </p>
+        </div>
+
+        <form
+                method="post"
+                action="{% url 'notifications:settings' %}"
+                class="notification-settings-form"
+        >
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="notification-setting-row">
+                <div>
+                    <label for="{{ form.new_releases_enabled.id_for_label }}">
+                        Новые релизы
+                    </label>
+
+                    <p class="music-meta">
+                        Получать новости об альбомах и самостоятельных
+                        композициях исполнителей из ваших подписок.
+                    </p>
+                </div>
+
+                {{ form.new_releases_enabled }}
+            </div>
+
+            {{ form.new_releases_enabled.errors }}
+
+            <div class="notification-setting-row">
+                <div>
+                    <strong>Результаты модерации</strong>
+
+                    <p class="music-meta">
+                        Уведомления об одобрении и отклонении
+                        ваших релизов всегда включены.
+                    </p>
+                </div>
+
+                <span class="notification-setting-required">
+                Всегда включено
+            </span>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Сохранить настройки
+            </button>
+        </form>
+
+        <p>
+            <a href="{% url 'notifications:list' %}">
+                Вернуться к уведомлениям
+            </a>
+        </p>
+
+    </section>
+{% endblock %}
