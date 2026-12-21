@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Новинки от подписок — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section release-feed" aria-labelledby="release-feed-title">
+        <header class="section-heading release-feed-heading">
+            <div>
+                <p class="eyebrow">Ваша музыкальная лента</p>
+                <h1 id="release-feed-title">Новинки от подписок</h1>
+                <p class="music-meta">
+                    Альбомы и композиции ваших подписок за последние 30 дней.
+                </p>
+            </div>
+
+            {% if has_subscriptions and feed_items %}
+                <a class="release-feed-link" href="{% url 'music:following' %}">Мои подписки</a>
+            {% endif %}
+        </header>
+
+        {% if feed_items %}
+            <div class="music-grid">
+                {% for item in feed_items %}
+                    {% if item.kind == "album" %}
+                        {% include "includes/album_card.html" with album=item.object card_release_date=item.release_date %}
+                    {% else %}
+                        {% include "includes/track_card.html" with track=item.object card_release_date=item.release_date %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state release-feed-empty">
+                <span class="release-feed-icon" aria-hidden="true">{% include "includes/icon.html" with name="releases" only %}</span>
+                {% if has_subscriptions %}
+                    <h2>Новых релизов пока нет</h2>
+                    <p>За последние 30 дней ваши исполнители не выпускали новой музыки.</p>
+                    <a href="{% url 'music:following' %}" class="primary-button">Мои подписки</a>
+                {% else %}
+                    <h2>Вы пока ни на кого не подписаны</h2>
+                    <p>Подпишитесь на любимых исполнителей, чтобы видеть здесь их новые релизы.</p>
+                    <a href="{% url 'music:artist_list' %}" class="primary-button">Найти исполнителей</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -8,7 +8,7 @@ from .models import (
     Genre,
     PublicationStatus,
     Track,
-    TrackArtist,
+    TrackArtist, ArtistFollow,
 )
 
 
@@ -127,5 +127,28 @@ class TrackAdmin(
             obj.uploaded_by = request.user
 
         super().save_model(request, obj, form, change)
+
+
+@admin.register(ArtistFollow)
+class ArtistFollowAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "artist",
+        "created_at",
+    )
+
+    search_fields = (
+        "user__username",
+        "artist__name",
+    )
+
+    list_filter = ("created_at",)
+
+    autocomplete_fields = (
+        "user",
+        "artist",
+    )
+
+    readonly_fields = ("created_at",)
 
 

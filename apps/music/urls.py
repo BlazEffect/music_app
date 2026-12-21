@@ -7,6 +7,7 @@ from .catalog.views import (
     CatalogView,
     TrackDetailView,
 )
+from .following import views as following_views
 
 app_name = "music"
 
@@ -35,5 +36,27 @@ urlpatterns = [
         "tracks/<int:pk>/",
         TrackDetailView.as_view(),
         name="track_detail",
+    ),
+    path(
+        "following/",
+        following_views.following_list,
+        name="following",
+    ),
+
+    path(
+        "artists/<str:slug>/follow/",
+        following_views.follow_artist,
+        name="follow_artist",
+    ),
+
+    path(
+        "artists/<str:slug>/unfollow/",
+        following_views.unfollow_artist,
+        name="unfollow_artist",
+    ),
+    path(
+        "new-releases/",
+        following_views.new_releases,
+        name="new_releases",
     ),
 ]

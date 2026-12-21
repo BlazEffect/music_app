@@ -440,3 +440,46 @@ class TrackArtist(models.Model):
         return f"{self.track} — {self.artist}"
 
 
+class ArtistFollow(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="artist_follows",
+        verbose_name="Подписчик",
+    )
+
+    artist = models.ForeignKey(
+        Artist,
+        on_delete=models.CASCADE,
+        related_name="followers",
+        verbose_name="Исполнитель",
+    )
+
+    created_at = models.DateTimeField(
+        "Дата подписки",
+        auto_now_add=True,
+    )
+
+    class Meta:
+        verbose_name = "Подписка на исполнителя"
+        verbose_name_plural = "Подписки на исполнителей"
+        ordering = ["-created_at", "-pk"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "artist"],
+                name="unique_user_artist_follow",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["user", "-created_at", "-id"],
+                name="artistfollow_user_date_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} → {self.artist}"
+
+

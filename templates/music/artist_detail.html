@@ -22,6 +22,42 @@
 
                 <h1>{{ artist.name }}</h1>
 
+                <div class="artist-follow-section">
+                    <span class="artist-follow-count"
+                          id="artist-followers-count"
+                    >
+                        Подписчиков: {{ followers_count }}
+                    </span>
+
+                    {% if user.is_authenticated %}
+
+                        <button
+                                type="button"
+                                class="artist-follow-button js-artist-follow"
+                                data-artist-id="{{ artist.pk }}"
+                                data-following="{{ is_following|yesno:'true,false' }}"
+                                data-follow-url="{% url 'music:follow_artist' artist.slug %}"
+                                data-unfollow-url="{% url 'music:unfollow_artist' artist.slug %}"
+                                aria-pressed="{{ is_following|yesno:'true,false' }}"
+                        >
+                            {% include "includes/icon.html" with name="check" class_name="follow-active-icon" only %}
+                            {% include "includes/icon.html" with name="plus" class_name="follow-inactive-icon" only %}
+                            <span data-follow-label>{% if is_following %}Вы подписаны{% else %}Подписаться{% endif %}</span>
+                        </button>
+
+                    {% else %}
+
+                        <a
+                                href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                                class="primary-button"
+                        >
+                            Войдите, чтобы подписаться
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
                 {% if artist.biography %}
                     <p>{{ artist.biography|linebreaksbr }}</p>
                 {% endif %}

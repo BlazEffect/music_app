@@ -1,7 +1,7 @@
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
 
-from ..models import Album, Artist, Genre, Track
+from ..models import Album, Artist, Genre, Track, ArtistFollow
 
 
 class CatalogView(ListView):
@@ -102,6 +102,24 @@ class ArtistDetailView(DetailView):
             .prefetch_related("artists")
             .order_by("-release_date", "-pk")[:24]
         )
+
+        context["followers_count"] = (
+            ArtistFollow.objects
+            .filter(artist=self.object)
+            .count()
+        )
+
+        context["is_following"] = False
+
+        if self.request.user.is_authenticated:
+            context["is_following"] = (
+                ArtistFollow.objects
+                .filter(
+                    artist=self.object,
+                    user=self.request.user,
+                )
+                .exists()
+            )
 
         return context
 

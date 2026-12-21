@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Мои подписки — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="section-heading">
+            <h1>Мои подписки</h1>
+
+            <p class="music-meta">
+                Исполнители, за творчеством которых вы следите.
+            </p>
+        </div>
+
+        <div class="music-grid">
+
+            {% for subscription in subscriptions %}
+
+                <article class="music-card">
+
+                    <a href="{{ subscription.artist.get_absolute_url }}">
+
+                        {% if subscription.artist.image %}
+                            <img
+                                    src="{{ subscription.artist.image.url }}"
+                                    alt="{{ subscription.artist.name }}"
+                                    class="music-cover artist-cover"
+                                    loading="lazy"
+                            >
+                        {% else %}
+                            <div class="music-cover artist-cover cover-placeholder">
+                                {% include "includes/icon.html" with name="artists" only %}
+                            </div>
+                        {% endif %}
+
+                        <h3 class="music-title">
+                            {{ subscription.artist.name }}
+                        </h3>
+
+                    </a>
+
+                    <p class="music-meta">
+                        Подписка с
+                        {{ subscription.created_at|date:"d.m.Y" }}
+                    </p>
+
+                </article>
+
+            {% empty %}
+
+                <p class="empty-state">
+                    Вы ещё не подписаны ни на одного исполнителя.
+                    Откройте каталог исполнителей и найдите
+                    музыку, которая вам нравится.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}
