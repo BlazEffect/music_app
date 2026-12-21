@@ -5,7 +5,7 @@ from django.http import Http404, HttpResponse
 from django.views.decorators.http import require_safe
 from django.views.static import serve
 
-from apps.music.models import Track
+from apps.music.models import Track, TrackArtist
 
 BYTE_RANGE = re.compile(r"bytes=([0-9]{0,20})-([0-9]{0,20})", re.IGNORECASE)
 
@@ -63,12 +63,28 @@ def serve_media(request, path, document_root):
 
 
 @require_safe
-def serve_published_track(request, media_path):
+def serve_track_audio(request, media_path):
     """Authorize playback and let Nginx serve the file and byte ranges."""
     if not media_path.lower().endswith(".mp3"):
         raise Http404
-    if not Track.objects.published().filter(audio_file=media_path).exists():
-        raise Http404
+    tracks = Track.objects.filter(audio_file=media_path)
+    if not tracks.published().exists():
+        user = request.user
+        if not user.is_authenticated or not user.is_active:
+            raise Http404
+
+        can_view_all = user.is_superuser or (
+            user.is_staff and (
+                user.has_perm("music.view_track") or user.has_perm("music.change_track")
+            )
+        )
+        if not can_view_all:
+            tracks = tracks.filter(
+                track_artists__role=TrackArtist.Role.MAIN,
+                track_artists__artist__members__user=user,
+            )
+        if not tracks.exists():
+            raise Http404
 
     encoded_path = quote(media_path)
     return HttpResponse(

@@ -30,6 +30,9 @@ DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = (
     os.getenv("DJANGO_SECURE_COOKIES", "False").lower() == "true"
 )
+if os.getenv("DJANGO_TRUST_PROXY_HTTPS", "False").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
