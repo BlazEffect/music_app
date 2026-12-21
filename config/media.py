@@ -1,8 +1,11 @@
 import re
+from urllib.parse import quote
 
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.views.decorators.http import require_safe
 from django.views.static import serve
+
+from apps.music.models import Track
 
 BYTE_RANGE = re.compile(r"bytes=([0-9]{0,20})-([0-9]{0,20})", re.IGNORECASE)
 
@@ -57,3 +60,18 @@ def serve_media(request, path, document_root):
     response["Content-Length"] = str(length)
     response["Content-Range"] = f"bytes {start}-{end}/{size}"
     return response
+
+
+@require_safe
+def serve_published_track(request, media_path):
+    """Authorize playback and let Nginx serve the file and byte ranges."""
+    if not media_path.lower().endswith(".mp3"):
+        raise Http404
+    if not Track.objects.published().filter(audio_file=media_path).exists():
+        raise Http404
+
+    encoded_path = quote(media_path)
+    return HttpResponse(
+        content_type="audio/mpeg",
+        headers={"X-Accel-Redirect": f"/_media/{encoded_path}"},
+    )

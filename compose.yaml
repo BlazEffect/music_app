@@ -71,7 +71,6 @@ services:
       - "127.0.0.1:${HTTP_PORT:-8080}:8080"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./deploy/tracks:/srv/catalog-tracks:ro
       - ./media:/srv/media:ro
       - staticfiles:/srv/static:ro
     networks: [edge, backend]

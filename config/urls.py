@@ -21,7 +21,7 @@ from django.urls import include, path
 
 from apps.accounts import views as account_views
 
-from .media import serve_media
+from .media import serve_media, serve_published_track
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -66,3 +66,5 @@ if settings.DEBUG:
         view=serve_media,
         document_root=settings.MEDIA_ROOT,
     )
+else:
+    urlpatterns += [path("media/<path:media_path>", serve_published_track)]
