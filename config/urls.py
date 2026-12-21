@@ -21,6 +21,8 @@ from django.urls import include, path
 
 from apps.accounts import views as account_views
 
+from .media import serve_media
+
 urlpatterns = [
     path("admin/", admin.site.urls),
 
@@ -46,10 +48,15 @@ urlpatterns = [
         "studio/",
         include("apps.music.studio.urls"),
     ),
+    path(
+        "",
+        include("apps.player.urls"),
+    ),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
+        view=serve_media,
         document_root=settings.MEDIA_ROOT,
     )

@@ -25,6 +25,22 @@
 
             <div>
                 <p class="eyebrow">Композиция</p>
+            
+                <button
+                        type="button"
+                        class="primary-button js-play-track"
+                        data-play-in-current-queue
+                        data-track-id="{{ track.pk }}"
+                        data-title="{{ track.title }}"
+                        data-artist="
+                                {% for artist in track.artists.all %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+                        data-audio-url="{{ track.audio_file.url }}"
+                        data-cover-url="
+                                {% if track.cover %}{{ track.cover.url }}{% elif track.album and track.album.cover %}{{ track.album.cover.url }}{% endif %}"
+                >
+                    {% include "includes/icon.html" with name="play" only %} Воспроизвести
+                </button>
+
                 <h1>{{ track.title }}</h1>
 
                 <div class="track-artists">

@@ -31,6 +31,19 @@
     </div>
 
     {% if user.is_authenticated %}
+        <div class="sidebar-section">
+            <p class="sidebar-label">Моя музыка</p>
+
+            <nav class="sidebar-nav" aria-label="Моя музыка">
+                <a href="{% url 'player:history' %}"
+                   data-nav="history"
+                >
+                    {% include "includes/icon.html" with name="history" only %}
+                    История прослушиваний
+                </a>
+            </nav>
+        </div>
+
         <div class="sidebar-bottom">
             <a href="{% url 'studio:dashboard' %}"
                data-nav="studio">

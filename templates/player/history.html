@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}
+    История прослушиваний — Яндекс.Музыка
+{% endblock %}
+
+{% block content %}
+    <section class="container catalog-section">
+
+        <div class="section-heading">
+            <h1>История прослушиваний</h1>
+
+            <p class="music-meta">
+                Композиции, которые вы слушали ранее.
+            </p>
+        </div>
+
+        <div class="history-list">
+
+            {% for session in sessions %}
+                <article class="history-item">
+
+                    <div class="history-cover">
+                        {% if session.track.cover %}
+                            <img
+                                    src="{{ session.track.cover.url }}"
+                                    alt=""
+                            >
+                        {% elif session.track.album and session.track.album.cover %}
+                            <img
+                                    src="{{ session.track.album.cover.url }}"
+                                    alt=""
+                            >
+                        {% else %}
+                            {% include "includes/icon.html" with name="music" only %}
+                        {% endif %}
+                    </div>
+
+                    <div class="history-info">
+                        <a href="{{ session.track.get_absolute_url }}">
+                            <strong>{{ session.track.title }}</strong>
+                        </a>
+
+                        <p class="music-meta">
+                            {% for artist in session.track.artists.all %}
+                                {{ artist.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+
+                    <div class="history-meta">
+                    <span>
+                        {{ session.started_at|date:"d.m.Y H:i" }}
+                    </span>
+
+                        <span>
+                        Прослушано:
+                        {{ session.listened_seconds }} сек.
+                    </span>
+
+                        {% if session.is_completed %}
+                            <span class="history-completed">
+                            Прослушано до конца
+                        </span>
+                        {% endif %}
+                    </div>
+
+                </article>
+            {% empty %}
+                <p class="empty-state">
+                    История пока пуста.
+                    Включите любую композицию и послушайте
+                    её хотя бы несколько секунд.
+                </p>
+            {% endfor %}
+
+        </div>
+
+        {% include "includes/pagination.html" %}
+
+    </section>
+{% endblock %}

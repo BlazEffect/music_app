@@ -45,6 +45,21 @@
 
                         <span>{{ forloop.counter }}</span>
 
+                        <button
+                                type="button"
+                                class="track-play-button js-play-track"
+                                data-track-id="{{ track.pk }}"
+                                data-title="{{ track.title }}"
+                                data-artist="
+                                        {% for artist in track.artists.all %}{{ artist.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+                                data-audio-url="{{ track.audio_file.url }}"
+                                data-cover-url="
+                                        {% if track.cover %}{{ track.cover.url }}{% elif track.album.cover %}{{ track.album.cover.url }}{% endif %}"
+                                aria-label="Воспроизвести {{ track.title }}"
+                        >
+                            {% include "includes/icon.html" with name="play" only %}
+                        </button>
+
                         <a href="{{ track.get_absolute_url }}">
                             {{ track.title }}
                         </a>
