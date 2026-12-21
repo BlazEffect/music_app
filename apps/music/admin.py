@@ -8,7 +8,7 @@ from .models import (
     Genre,
     PublicationStatus,
     Track,
-    TrackArtist, ArtistFollow, RecommendationDismissal,
+    TrackArtist, ArtistFollow, RecommendationDismissal, MusicCollection, MusicCollectionTrack,
 )
 
 
@@ -173,3 +173,48 @@ class RecommendationDismissalAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at",)
 
 
+class MusicCollectionTrackInline(admin.TabularInline):
+    model = MusicCollectionTrack
+    extra = 1
+
+    fields = (
+        "track",
+        "position",
+    )
+
+    autocomplete_fields = ("track",)
+    ordering = ("position", "pk")
+
+
+@admin.register(MusicCollection)
+class MusicCollectionAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "mood",
+        "is_public",
+        "position",
+        "updated_at",
+    )
+
+    list_filter = (
+        "mood",
+        "is_public",
+    )
+
+    search_fields = (
+        "title",
+        "description",
+    )
+
+    prepopulated_fields = {
+        "slug": ("title",),
+    }
+
+    list_editable = (
+        "is_public",
+        "position",
+    )
+
+    inlines = [
+        MusicCollectionTrackInline,
+    ]

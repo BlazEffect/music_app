@@ -517,3 +517,95 @@ class RecommendationDismissal(models.Model):
         return f"{self.user} — {self.track}"
 
 
+class MusicCollection(models.Model):
+    class Mood(models.TextChoices):
+        CHILL = "chill", "Спокойная"
+        ENERGY = "energy", "Энергичная"
+        EVENING = "evening", "Вечерняя"
+        FOCUS = "focus", "Для концентрации"
+        OTHER = "other", "Другое"
+
+    title = models.CharField(
+        max_length=150,
+        verbose_name="Название",
+    )
+
+    slug = models.SlugField(
+        max_length=160,
+        unique=True,
+    )
+
+    description = models.TextField(
+        blank=True,
+        verbose_name="Описание",
+    )
+
+    mood = models.CharField(
+        max_length=20,
+        choices=Mood.choices,
+        default=Mood.OTHER,
+    )
+
+    is_public = models.BooleanField(
+        default=False,
+        verbose_name="Опубликована",
+    )
+
+    position = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Порядок на главной",
+    )
+
+    tracks = models.ManyToManyField(
+        "music.Track",
+        through="MusicCollectionTrack",
+        related_name="editorial_collections",
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["position", "pk"]
+        verbose_name = "Музыкальная коллекция"
+        verbose_name_plural = "Музыкальные коллекции"
+
+    def __str__(self):
+        return self.title
+
+
+class MusicCollectionTrack(models.Model):
+    collection = models.ForeignKey(
+        MusicCollection,
+        on_delete=models.CASCADE,
+        related_name="entries",
+    )
+
+    track = models.ForeignKey(
+        "music.Track",
+        on_delete=models.CASCADE,
+        related_name="collection_entries",
+    )
+
+    position = models.PositiveIntegerField(
+        default=0,
+    )
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["collection", "track"],
+                name="unique_music_collection_track",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.collection} — {self.track}"
